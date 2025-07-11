@@ -9,7 +9,7 @@ Then upload this exported file into the corresponding plugin settings in Tater.
 
 ---
 
-## 📸 ComfyUIImagePlugin
+## 📸 ComfyUI Image Plugin
 This plugin generates images using your ComfyUI server.
 
 > ✅ **Tested with:**  
@@ -19,7 +19,7 @@ It should work with other templates, but behavior may vary as template designs d
 
 ---
 
-## 🎥 ComfyUIImageVideoPlugin
+## 🎥 ComfyUI Image Video Plugin
 This plugin animates an image into a looping video using ComfyUI.
 
 > ✅ **Tested with:**  
@@ -29,7 +29,7 @@ Other templates may work but are not guaranteed due to differences in node struc
 
 ---
 
-## 🎵 ComfyUIAudioAcePlugin
+## 🎵 ComfyUI Audio Ace Plugin
 This plugin generates audio tracks using ComfyUI.
 
 > ⚠️ **Note:**  
