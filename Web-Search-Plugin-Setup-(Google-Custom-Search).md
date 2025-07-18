@@ -24,11 +24,10 @@ Follow these steps to enable Google Custom Search API and connect it to your bot
 ### Step 4: Set Up a Programmable Search Engine (CSE)
 
 1. Go to: https://programmablesearchengine.google.com/controlpanel/create
-2. In **Sites to search**, enter: `*.com` or just `www.google.com` temporarily.
+2. Click **“Search the entire web”** under **Sites to search**.
 3. Click **Create**.
-4. Go to **Control Panel > Basics**, find your **Search engine ID** (CX).
-5. Click **“Search the entire web”** under **Sites to search**.
-6. Save your changes.
+4. Public URL https://cse.google.com/cse?cx= <-- Copy this number for Google Search Engine ID
+
 
 ### Step 5: Add Keys to the Plugin Settings
 
