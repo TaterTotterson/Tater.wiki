@@ -22,10 +22,10 @@ It should work with other templates, but behavior may vary as template designs d
 ## 🎥 ComfyUI Image Video Plugin
 This plugin animates an image into a looping video using ComfyUI.
 
-> ✅ **Tested with:**  
-> Wan 2.1 Image to Video workflow.
+> ✅ **Recommended workflow:**  
+> **Wan 2.1 Image to Video** — this has proven to be the most reliable and visually consistent in testing.
 
-Other templates may work but are not guaranteed due to differences in node structures.
+Other templates may work, but behavior can vary depending on node structure and output method.
 
 ---
 
@@ -35,3 +35,27 @@ This plugin generates audio tracks using ComfyUI.
 > ⚠️ **Note:**  
 > This plugin is **hardcoded for ACE Step v1 Text to Song workflow** due to specific node dependencies.  
 > No custom template upload is required for this plugin.
+
+---
+
+## 🎬 ComfyUI Music Video Plugin
+This powerful plugin generates a full music video using multiple components:
+- 🎵 **Audio** from `comfyui_audio_ace`
+- 🖼️ **Image generation** from `comfyui_image_plugin`
+- 🎞️ **Animation** from `comfyui_image_video_plugin`
+- 🔎 **Scene interpretation** from `vision_describer`
+
+> ⚙️ **Plugin Requirements:**  
+> - `comfyui_audio_ace`  
+> - `comfyui_image_plugin`  
+> - `comfyui_image_video_plugin`  
+> - `vision_describer`
+
+These must be installed and configured at least once.  
+✅ After setup, you can **disable any unused plugins** in the WebUI — the music video plugin will still work by importing them internally.
+
+---
+
+Tater recommends sticking to the tested workflows for the smoothest results — especially **Wan 2.1 I2V** for image-to-video animation.
+
+🥔✨
