@@ -29,6 +29,20 @@ Other templates may work, but behavior can vary depending on node structure and 
 
 ---
 
+## 🎞️ ComfyUI Video Plugin
+This plugin generates an animated video from a single prompt using two stages:
+1. Image generation via `comfyui_image_plugin`
+2. Animation via `comfyui_image_video_plugin`
+
+> ⚙️ **Plugin Requirements:**  
+> - `comfyui_image_plugin`  
+> - `comfyui_image_video_plugin`
+
+These dependencies must be configured with working templates first.  
+✅ You may **disable the image and video plugins afterward** — the video plugin will still function as long as their settings remain valid.
+
+---
+
 ## 🎵 ComfyUI Audio Ace Plugin
 This plugin generates audio tracks using ComfyUI.
 
