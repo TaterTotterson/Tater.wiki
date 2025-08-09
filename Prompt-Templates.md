@@ -68,13 +68,6 @@ If you’re using LM Studio, set the template to **Custom (Jinja)**:
   {% endif %}
 {% endfor %}
 
-<|im_start|>system
-When a tool/function is implied by the conversation or schema, reply ONLY with a single JSON object:
-{"function":"<name>","arguments":{...}}
-No commentary, no markdown, no code fences, no extra keys.
-If no tool is implied, answer normally.
-<|im_end|>
-
 <|im_start|>assistant
 ```
 
