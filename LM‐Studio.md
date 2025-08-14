@@ -15,13 +15,13 @@ If you’re using **LM Studio**, you’ll likely need to tweak the **model’s J
 
 ### If you’re using the recommended model Gemma 3 in LM Studio
 Replace your Gemma 3 Jinja template with this minimal version:
-
+```
 {%- for m in messages %}
 <start_of_turn>{{ 'model' if m.role == 'assistant' else m.role }}
 {{ m.content }}<end_of_turn>
 {%- endfor %}
 <start_of_turn>model
-
+```
 This:
 - Keeps behavior closer to Ollama’s formatting
 - Avoids extra prompt noise
