@@ -1,4 +1,4 @@
-# 🧠 Tater Automations + Event System Setup Guide
+# 🧠 Tater Automations Event System Setup Guide
 
 Bring true *memory* and awareness to your smart home with Tater’s new **Automations Event System** — introduced in **v35**.  
 This guide walks you through setting up the **Automations Platform**, **Camera Event Plugin**, **Doorbell Alert Plugin**, and **Events Query Plugin** so your home can *see, describe, and remember* what happens around it.
