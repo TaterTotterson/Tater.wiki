@@ -153,37 +153,7 @@ but this HA-side cooldown is **strongly recommended** so your AI-powered endpoin
 
 ---
 
-## 🚪 4. Update Doorbell Automation (Optional)
-
-If you already have a **Doorbell Alert Automation**, update its action text to match:
-
-```
-text: run doorbell alert on camera.front_door_high
-agent_id: conversation.tater_automations
-```
-
-This ensures the plugin logs every visitor into the event system for later recall.
-
----
-
-## 🧩 5. Verify Event Logging
-
-After motion or doorbell activity:
-1. Open **Redis** (or use the built-in key browser).
-2. You’ll see keys like:
-   ```
-   tater:automations:events:camera_event
-   tater:automations:events:doorbell_alert
-   ```
-3. Each entry includes structured JSON with:
-   - `area` — front yard, back yard, garage, etc.
-   - `message` — AI-generated description.
-   - `ha_time` — timestamp synced from Home Assistant.
-   - `source` — which plugin created it.
-
----
-
-## 🧠 6. Query Events Naturally
+## 🧠 4. Query Events Naturally
 
 Now that events are stored, you can use the **Events Query Plugin** in Tater WebUI or Home Assistant.
 
@@ -197,7 +167,7 @@ Tater will summarize everything using the event logs — grouping related moment
 
 ---
 
-## 🔍 7. Troubleshooting Tips
+## 🔍 5. Troubleshooting Tips
 
 | Issue | Fix |
 |-------|-----|
@@ -208,7 +178,7 @@ Tater will summarize everything using the event logs — grouping related moment
 
 ---
 
-## 🧩 8. Plugin Overview
+## 🧩 6. Plugin Overview
 
 | Plugin Name | Description | Platform |
 |--------------|-------------|-----------|
