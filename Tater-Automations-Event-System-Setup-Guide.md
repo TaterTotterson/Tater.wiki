@@ -63,30 +63,49 @@ agent_id: conversation.tater_automations
 
 5. Give it a name, e.g. **Tater Protect Camera Event Backyard**.
 
-### ⏲ Add a Cooldown (Recommended)
+### ⏲ Add a Cooldown (Recommended but Optional)
 
 To prevent spam:
-- Add an **input_datetime** helper in HA named `input_datetime.last_back_yard_triggered`.
-- Add a **template condition** that checks:
-  ```
-  {% set last = states('input_datetime.last_back_yard_triggered') %}
-  {% if last != 'unknown' %}
-    {{ (as_timestamp(now()) - as_timestamp(last)) > 300 }}
-  {% else %}
-    true
-  {% endif %}
-  ```
-- Add an action at the end:
-  ```
-  service: input_datetime.set_datetime
-  target:
-    entity_id: input_datetime.last_back_yard_triggered
-  data:
-    datetime: "{{ now().isoformat() }}"
-  ```
+- First, add a **Helper** in Home Assistant for tracking the last trigger time.
 
-This enforces a 5-minute cooldown per camera.  
-Tater’s plugin also has its **own internal cooldown**, but this HA-side delay helps reduce noise to the AI endpoint.
+#### ➕ Create the Time Entity
+1. In Home Assistant, go to **Settings → Devices & Services → Helpers**.  
+2. Click **+ Create Helper**.  
+3. Choose **Date and/or Time** → select **Date and time**.  
+4. Name it something like `Last Backyard Triggered`.  
+5. The entity will appear as `input_datetime.last_back_yard_triggered`.
+
+---
+
+#### ⚙️ Add the Cooldown Logic
+
+Now edit your automation YAML and insert this template condition to enforce a delay before retriggering:
+
+```
+{% set last = states('input_datetime.last_back_yard_triggered') %}
+{% if last != 'unknown' %}
+  {{ (as_timestamp(now()) - as_timestamp(last)) > 300 }}
+{% else %}
+  true
+{% endif %}
+```
+
+This ensures at least **5 minutes (300 seconds)** pass before another trigger can fire.
+
+Finally, update the time after the automation runs:
+
+```
+service: input_datetime.set_datetime
+target:
+  entity_id: input_datetime.last_back_yard_triggered
+data:
+  datetime: "{{ now().isoformat() }}"
+```
+
+---
+
+Tater’s **Camera Event Plugin** already has its *own internal cooldown*,  
+but this HA-side cooldown is **strongly recommended** so your AI-powered endpoint isn’t flooded with repeated events when cameras are noisy or overly sensitive.
 
 ---
 
