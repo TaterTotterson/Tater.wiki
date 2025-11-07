@@ -1,0 +1,169 @@
+# 🧠 Tater Automations + Event System Setup Guide
+
+Bring true *memory* and awareness to your smart home with Tater’s new **Automations Event System** — introduced in **v35**.  
+This guide walks you through setting up the **Automations Platform**, **Camera Event Plugin**, **Doorbell Alert Plugin**, and **Events Query Plugin** so your home can *see, describe, and remember* what happens around it.
+
+---
+
+## ⚙️ 1. Enable the Automations Platform
+
+Tater’s Automations Platform runs a small API service (default **port 8788**) that connects your Home Assistant automations to Tater’s AI brain.
+
+### ✅ Check that it’s enabled
+In your WebUI:
+1. Go to **Platform Settings → Automations Platform**
+2. Ensure it’s toggled **ON**.
+3. The log should show:
+   ```
+   [Automations] Listening on http://127.0.0.1:8788
+   ```
+
+### 🔌 Default Endpoints
+
+| Endpoint | Description |
+|-----------|-------------|
+| `/tater-ha/v1/message` | Routes automation text to the AI (e.g., “run doorbell alert”). |
+| `/tater-ha/v1/events/add` | Adds new structured events (camera, door, HVAC, etc.) to Redis. |
+| `/tater-ha/v1/events/search` | Retrieves events for summaries and queries. |
+
+> 💡 Tip: The **Event Retention** setting controls how long events are kept (2 days, 1 week, forever).
+
+---
+
+## 🔐 2. Create a Long-Lived Token in Home Assistant
+
+Tater uses your HA API to stay time-synchronized and pull camera snapshots.
+
+1. In Home Assistant, go to your **Profile** (bottom-left corner).  
+2. Scroll to **Long-Lived Access Tokens** → **Create Token**.  
+3. Copy the token.
+
+Then, in Tater:
+- Open **Plugin Settings → Events Query Plugin**
+- Fill in:
+  - `HA_BASE_URL`: your HA URL (e.g., http://homeassistant.local:8123)
+  - `HA_TOKEN`: your new token
+  - `TIME_SENSOR_ENTITY`: usually `sensor.date_time_iso`
+
+---
+
+## 🎥 3. Set Up Camera Event Automations in Home Assistant
+
+The **Camera Event Plugin** listens for motion alerts and sends a snapshot for description and logging.
+
+1. In Home Assistant, go to **Settings → Automations → Add Automation**.
+2. Choose **Device Trigger** → your camera → “Motion detected”.
+3. Add an **Action** → **Call Service** → `conversation.process`
+4. Fill in:
+
+```
+text: run camera event in the back yard on camera.back_yard_high
+agent_id: conversation.tater_automations
+```
+
+5. Give it a name, e.g. **Tater Protect Camera Event Backyard**.
+
+### ⏲ Add a Cooldown (Recommended)
+
+To prevent spam:
+- Add an **input_datetime** helper in HA named `input_datetime.last_back_yard_triggered`.
+- Add a **template condition** that checks:
+  ```
+  {% set last = states('input_datetime.last_back_yard_triggered') %}
+  {% if last != 'unknown' %}
+    {{ (as_timestamp(now()) - as_timestamp(last)) > 300 }}
+  {% else %}
+    true
+  {% endif %}
+  ```
+- Add an action at the end:
+  ```
+  service: input_datetime.set_datetime
+  target:
+    entity_id: input_datetime.last_back_yard_triggered
+  data:
+    datetime: "{{ now().isoformat() }}"
+  ```
+
+This enforces a 5-minute cooldown per camera.  
+Tater’s plugin also has its **own internal cooldown**, but this HA-side delay helps reduce noise to the AI endpoint.
+
+---
+
+## 🚪 4. Update Doorbell Automation (Optional)
+
+If you already have a **Doorbell Alert Automation**, update its action text to match:
+
+```
+text: run doorbell alert on camera.front_door_high
+agent_id: conversation.tater_automations
+```
+
+This ensures the plugin logs every visitor into the event system for later recall.
+
+---
+
+## 🧩 5. Verify Event Logging
+
+After motion or doorbell activity:
+1. Open **Redis** (or use the built-in key browser).
+2. You’ll see keys like:
+   ```
+   tater:automations:events:camera_event
+   tater:automations:events:doorbell_alert
+   ```
+3. Each entry includes structured JSON with:
+   - `area` — front yard, back yard, garage, etc.
+   - `message` — AI-generated description.
+   - `ha_time` — timestamp synced from Home Assistant.
+   - `source` — which plugin created it.
+
+---
+
+## 🧠 6. Query Events Naturally
+
+Now that events are stored, you can use the **Events Query Plugin** in Tater WebUI or Home Assistant.
+
+### Example prompts:
+- “What happened in the front yard today?”
+- “Was anyone in the backyard yesterday?”
+- “How long were the dogs outside?”
+- “Who came to the door this morning?”
+
+Tater will summarize everything using the event logs — grouping related moments and reasoning over duration, time, and area.
+
+---
+
+## 🔍 7. Troubleshooting Tips
+
+| Issue | Fix |
+|-------|-----|
+| Nothing returned from query | Check Redis for `tater:automations:events:*` keys. |
+| Wrong timestamps | Ensure `sensor.date_time_iso` exists and is configured. |
+| Duplicate triggers | Verify HA cooldown or adjust plugin cooldown. |
+| Timeout errors | Check that port 8788 is open and accessible locally. |
+
+---
+
+## 🧩 8. Plugin Overview
+
+| Plugin Name | Description | Platform |
+|--------------|-------------|-----------|
+| `camera_event` | Detects motion, describes activity, and logs structured events. | automations |
+| `doorbell_alert` | Describes visitors, announces via TTS, and logs to events. | automations |
+| `events_query` | Summarizes all stored events by time, area, or activity. | webui, homeassistant |
+
+---
+
+## 🧭 Example Flow
+
+1. **Camera motion detected** → Home Assistant automation triggers.  
+2. HA calls → `conversation.process` → sends text “run camera event in the back yard...”  
+3. Tater’s **Automations Platform** (port 8788) receives it and calls the **Camera Event Plugin**.  
+4. The plugin captures a snapshot, describes it with Vision AI, and posts to `/events/add`.  
+5. Later, the **Events Query Plugin** can summarize everything — across hours, areas, or days.
+
+---
+
+### 🥔 In short:
+You’ve just given Tater **eyes, memory, and context** — your home can now *see what happened, when, and where*.
