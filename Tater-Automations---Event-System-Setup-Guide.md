@@ -63,30 +63,88 @@ agent_id: conversation.tater_automations
 
 5. Give it a name, e.g. **Tater Protect Camera Event Backyard**.
 
-### ⏲ Add a Cooldown (Recommended)
+### ⏲ Add a Cooldown (Recommended but Optional)
 
-To prevent spam:
-- Add an **input_datetime** helper in HA named `input_datetime.last_back_yard_triggered`.
-- Add a **template condition** that checks:
-  ```
-  {% set last = states('input_datetime.last_back_yard_triggered') %}
-  {% if last != 'unknown' %}
-    {{ (as_timestamp(now()) - as_timestamp(last)) > 300 }}
-  {% else %}
-    true
-  {% endif %}
-  ```
-- Add an action at the end:
-  ```
-  service: input_datetime.set_datetime
-  target:
-    entity_id: input_datetime.last_back_yard_triggered
-  data:
-    datetime: "{{ now().isoformat() }}"
-  ```
+To prevent spam from cameras that trigger frequently, set up a cooldown timer.
 
-This enforces a 5-minute cooldown per camera.  
-Tater’s plugin also has its **own internal cooldown**, but this HA-side delay helps reduce noise to the AI endpoint.
+---
+
+#### ➕ Step 1: Create the Time Entity
+
+1. In Home Assistant, go to **Settings → Devices & Services → Helpers**.  
+2. Click **+ Create Helper** → choose **Date and/or Time** → select **Date and time**.  
+3. Name it something like `Last Backyard Triggered`.  
+4. This will create an entity called:
+   ```
+   input_datetime.last_back_yard_triggered
+   ```
+
+---
+
+#### ⚙️ Step 2: Add the Cooldown Logic
+
+Now edit your automation YAML and include the following **template condition** to skip triggers that occur too frequently:
+
+```
+{% set last = states('input_datetime.last_back_yard_triggered') %}
+{% if last != 'unknown' %}
+  {{ (as_timestamp(now()) - as_timestamp(last)) > 300 }}
+{% else %}
+  true
+{% endif %}
+```
+
+This ensures the automation only runs if at least **5 minutes (300 seconds)** have passed since the last trigger.
+
+---
+
+#### 🧩 Step 3: Example Full Automation YAML
+
+Below is a complete example you can paste directly into Home Assistant’s **Automation YAML editor** (found under “⋮ → Edit in YAML”):
+
+```
+alias: Tater Protect Camera Event Backyard
+description: ""
+triggers:
+  - type: turned_on
+    device_id: 8b150188a8e4190283e6a1409c99f99d
+    entity_id: d83cedc4bb08dbddbb0e9965db294266
+    domain: binary_sensor
+    trigger: device
+  - type: turned_on
+    device_id: 8b150188a8e4190283e6a1409c99f99d
+    entity_id: c95c47bb9c0dc4b5bd7f5daa128f7163
+    domain: binary_sensor
+    trigger: device
+conditions:
+  - condition: template
+    value_template: >
+      {% set last = states('input_datetime.last_back_yard_triggered') %}
+      {% if last != 'unknown' %}
+        {{ (as_timestamp(now()) - as_timestamp(last)) > 300 }}
+      {% else %}
+        true
+      {% endif %}
+actions:
+  - action: conversation.process
+    metadata: {}
+    data:
+      text: run camera event in the back yard on camera.back_yard_high
+      agent_id: conversation.tater_automations
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.last_back_yard_triggered
+    data:
+      datetime: "{{ now().isoformat() }}"
+mode: single
+```
+
+---
+
+#### 💡 Notes
+- The **cooldown helper** prevents spamming the AI endpoint when cameras detect continuous motion.  
+- The **Camera Event Plugin** also includes its *own internal cooldown*, but this HA-level timer ensures better system efficiency.  
+- You can reuse this same pattern for **front yard**, **garage**, or **porch** cameras by creating separate input_datetime helpers (e.g., `input_datetime.last_front_yard_triggered`).  
 
 ---
 
