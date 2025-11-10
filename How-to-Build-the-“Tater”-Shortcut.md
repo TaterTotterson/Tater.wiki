@@ -9,7 +9,7 @@ This guide shows you how to create a Siri Shortcut that sends your voice directl
 • Tap the name at the top and rename it to: Ask Tater  
 • (Optional) Add to Home Screen or add a Siri phrase, like “Ask Tater”.
 
-2. Add: Dictate Text
+## 2. Add: Dictate Text
 Tap “Add Action” → search: **Dictate Text**  
 Configure:
 • Language: whatever you prefer  
@@ -18,7 +18,7 @@ This step lets you speak your full prompt directly to Tater.
 
 (This action has no text field—Siri listens when the shortcut runs.)
 
-3. Add: Get Contents of URL
+## 3. Add: Get Contents of URL
 Tap “+” → search: **Get Contents of URL**
 
 Configure it:
@@ -42,7 +42,7 @@ Field 2:
 
 (Each device can have its own session so conversations don’t mix.)
 
-4. (Optional) Add authentication header
+## 4. (Optional) Add authentication header
 Only needed if you enabled AUTH_TOKEN in Tater’s HomeKit settings.
 
 Inside Get Contents of URL:
@@ -51,7 +51,7 @@ Inside Get Contents of URL:
     Key: X-Tater-Token  
     Value: your password/token
 
-5. Add: Get Dictionary Value
+## 5. Add: Get Dictionary Value
 Tap “+” → search: **Get Dictionary Value**
 
 Configure:
@@ -61,7 +61,7 @@ Configure:
 This extracts the text response Tater sends back:
 { "reply": "…" }
 
-6. Add: Speak Text
+## 6. Add: Speak Text
 Tap “+” → search: **Speak Text**
 
 Configure:
@@ -71,7 +71,7 @@ Configure:
 
 This is what Siri says back to you (or your HomePod speaks).
 
-7. Test your shortcut
+## 7. Test your shortcut
 Tap the ► Run button.  
 Speak: “What’s the weather like on Mars?”  
 Or: “Ask Tater to summarize this movie title…”
@@ -82,7 +82,7 @@ You should see:
 • Tater replies  
 • Siri speaks the reply
 
-8. Add Siri phrase (optional)
+## 8. Add Siri phrase (optional)
 Tap the shortcut → “i” (info icon) → “Add to Siri”
 
 Say a trigger phrase such as:
@@ -93,10 +93,10 @@ Say a trigger phrase such as:
 Now you can say:
 “Hey Siri, Ask Tater … <your prompt>”
 
-9. Using with HomePods
+## 9. Using with HomePods
 No extra steps needed — if the shortcut is on your iPhone:
 • Say: “Hey Siri, Ask Tater <your question>”  
 The HomePod hands off to your iPhone, your shortcut runs, and the HomePod speaks Tater’s answer.
 
-Finished!
+## Finished!
 You now have a full Siri → Shortcut → Tater → Siri round-trip working.
