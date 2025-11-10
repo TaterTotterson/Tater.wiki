@@ -1,3 +1,6 @@
+Premade shortcut
+https://www.icloud.com/shortcuts/9e1c8b3bd58745c9b0c0881c81a306a4
+
 How to Build the “Tater” Shortcut
 
 This guide shows you how to create a Siri Shortcut that sends your voice directly to Tater’s new HomeKit platform and speaks the reply back through Siri or your HomePod.
