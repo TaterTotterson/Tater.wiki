@@ -2,7 +2,7 @@ How to Build the “Tater” Shortcut
 
 This guide shows you how to create a Siri Shortcut that sends your voice directly to Tater’s new HomeKit platform and speaks the reply back through Siri or your HomePod.
 
-1. Create a new shortcut
+## 1. Create a new shortcut
 
 • Open the Shortcuts app on your iPhone or iPad.  
 • Tap the “+” button → “New Shortcut”.  
