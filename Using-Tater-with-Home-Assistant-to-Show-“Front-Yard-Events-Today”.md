@@ -120,7 +120,7 @@ After restart, you should see a sensor named sensor.front_yard_events_today.
 ## Display the Result in a Dashboard Card
 
 Edit or create a Markdown card on your Home Assistant dashboard with the following content.
-
+```
 type: markdown
 title: Phooey Protect
 content: |
@@ -129,7 +129,7 @@ content: |
   {{ state_attr('sensor.front_yard_events_today', 'response') }}
 
 This card will update automatically whenever the REST sensor refreshes.
-
+```
 ---
 
 ## Customizing the Prompt
