@@ -1,5 +1,5 @@
 # Using Tater with Home Assistant to Show “Front Yard Events Today”
-<img width="1366" height="1024" alt="image" src="https://github.com/user-attachments/assets/2fb62e1a-ee73-40b0-8c6f-e8d77f338e95" />
+<img alt="image" src="https://github.com/user-attachments/assets/2fb62e1a-ee73-40b0-8c6f-e8d77f338e95" />
 
 This guide explains how to use the Tater Home Assistant bridge together with the Events Query plugin to keep a Home Assistant dashboard card updated automatically with a short summary of what happened in the front yard today.
 
