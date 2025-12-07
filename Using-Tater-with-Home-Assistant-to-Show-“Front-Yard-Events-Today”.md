@@ -77,22 +77,28 @@ This step requires editing configuration.yaml.
 
 Open configuration.yaml and add or merge the following under your existing rest section.
 
-``rest:``
-  ``- resource: http://10.4.20.173:8787/tater-ha/v1/message``
-    ``method: POST``
-    ``headers:``
-      ``Content-Type: application/json``
-    ``payload: >``
-      ``{``
-        ``"text": "What happened in the front yard today? Keep it very short and brief."``
-      ``}``
-    ``scan_interval: 10800``
-    ``sensor:``
-      ``- name: Front yard events today``
-        ``unique_id: front_yard_events_today``
-        ``value_template: "ok"``
-        ``json_attributes:``
-          ``- response``
+```
+
+rest:
+  - resource: "http://10.4.20.173:8787/tater-ha/v1/message"
+    method: POST
+    timeout: 60   # give Tater some time to think
+    headers:
+      Content-Type: application/json
+    payload: >
+      {
+        "text": "Very briefly (max 3 short sentences), what happened in the front yard today?"
+      }
+    scan_interval: 10800    # 3 hours in seconds
+    sensor:
+      - name: "Front yard events today"
+        unique_id: "front_yard_events_today"
+        # Shorten the state so HA doesn't complain about >255 chars
+        value_template: "{{ value_json.response | truncate(250, True, '…') }}"
+        # Keep the full answer as an attribute
+        json_attributes:
+          - response
+```
 
 Important details:
 
