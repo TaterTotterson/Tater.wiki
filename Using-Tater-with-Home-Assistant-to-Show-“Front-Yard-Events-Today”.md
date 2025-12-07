@@ -77,22 +77,22 @@ This step requires editing configuration.yaml.
 
 Open configuration.yaml and add or merge the following under your existing rest section.
 
-rest:
-  - resource: http://10.4.20.173:8787/tater-ha/v1/message
-    method: POST
-    headers:
-      Content-Type: application/json
-    payload: >
-      {
-        "text": "What happened in the front yard today? Keep it very short and brief."
-      }
-    scan_interval: 10800
-    sensor:
-      - name: Front yard events today
-        unique_id: front_yard_events_today
-        value_template: "ok"
-        json_attributes:
-          - response
+``rest:``
+  ``- resource: http://10.4.20.173:8787/tater-ha/v1/message``
+    ``method: POST``
+    ``headers:``
+      ``Content-Type: application/json``
+    ``payload: >``
+      ``{``
+        ``"text": "What happened in the front yard today? Keep it very short and brief."``
+      ``}``
+    ``scan_interval: 10800``
+    ``sensor:``
+      ``- name: Front yard events today``
+        ``unique_id: front_yard_events_today``
+        ``value_template: "ok"``
+        ``json_attributes:``
+          ``- response``
 
 Important details:
 
