@@ -1,4 +1,4 @@
-# Using Tater with Home Assistant to Show “Front Yard Events Today”
+# Using Tater with Home Assistant to Show “Outside events last 12 hours”
 <img alt="image" src="https://github.com/user-attachments/assets/2fb62e1a-ee73-40b0-8c6f-e8d77f338e95" />
 
 This guide explains how to use the Tater Home Assistant Automations bridge together with the Events Query Brief plugin to keep a Home Assistant dashboard card updated automatically with a short, automation-safe summary of recent activity.
