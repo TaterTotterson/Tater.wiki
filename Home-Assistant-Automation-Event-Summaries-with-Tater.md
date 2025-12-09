@@ -79,7 +79,7 @@ This plugin is responsible for answering requests like “what happened outside 
 This step requires editing configuration.yaml.
 
 Open configuration.yaml and add or merge the following under your existing rest section.
-
+```
 rest:
   - resource: "http://10.4.20.173:8788/tater-ha/v1/message"
     method: POST
@@ -97,7 +97,7 @@ rest:
         value_template: "{{ value_json.result | default('', true) | truncate(250, True, '…') }}"
         json_attributes:
           - result
-
+```
 Important details:
 
 - The endpoint must be /tater-ha/v1/message
@@ -128,7 +128,7 @@ content: |
   </span></b>
 
   {{ states('sensor.outside_events_last_12_hours') or 'No events yet.' }}
-
+```
 This card will automatically update as the REST sensor refreshes and will adjust the heading based on the time of day.
 
 ---
