@@ -118,7 +118,7 @@ After restart, you should see a sensor named sensor.outside_events_last_12_hours
 ## Display the Result in a Dashboard Card
 
 Edit or create a Markdown card on your Home Assistant dashboard with the following content.
-
+```
 type: markdown
 title: Phooey Protect
 content: |
