@@ -159,7 +159,7 @@ rest:
       Content-Type: application/json
     payload: >
       {
-        "text": "It is currently {{ now().strftime('%A, %B %d at %I:%M %p') }}. Generate a friendly greeting based on the time of day and include one short helpful or calming insight for today. Keep it brief."
+        "text": "Generate a friendly greeting and include one short helpful or calming insight for today. Keep it brief."
       }
     scan_interval: 21600
     sensor:
