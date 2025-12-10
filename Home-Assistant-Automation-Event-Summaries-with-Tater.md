@@ -192,6 +192,13 @@ rest:
           - response
 ```
 
+Example Markdown card for activity:
+```
+# Hello {{ user }}
+  <span style="font-size: 1.2em;">
+  {{ states('sensor.daily_greeting') }}
+  </span>
+```
 This sensor updates every 6 hours and uses Home Assistant’s local time for accuracy.
 
 ---
