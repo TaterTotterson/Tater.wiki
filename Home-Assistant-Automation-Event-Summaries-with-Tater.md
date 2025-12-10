@@ -2,15 +2,16 @@
 <img alt="image" src="https://github.com/user-attachments/assets/2fb62e1a-ee73-40b0-8c6f-e8d77f338e95" />
 
 
-# Home Assistant Automation Event Summaries & Daily Greetings with Tater
+# Home Assistant Automation Event Summaries, Weather Briefs & Daily Greetings with Tater
 
-This guide explains how to use the Tater Home Assistant Automations bridge together with the Events Query Brief plugin to keep Home Assistant dashboard cards updated automatically with short, automation-safe summaries of recent activity.
+This guide explains how to use the Tater Home Assistant Automations bridge together with the Events Query Brief and Weather Query Brief plugins to keep Home Assistant dashboard cards updated automatically with short, automation-safe summaries.
 
-It also covers how to add a separate Daily Greeting sensor using the standard Home Assistant message endpoint for friendly, time-aware messages.
+It also covers adding a separate Daily Greeting sensor using the standard Home Assistant message endpoint for friendly, time-aware messages.
 
 The end result:
 - Automation-safe summaries (under 255 characters) for dashboards and sensors
-- Friendly greetings that change based on the time of day
+- Brief weather summaries based on recent conditions
+- Friendly greetings that change throughout the day
 - Clean separation between automation logic and conversational output
 
 ---
@@ -22,8 +23,10 @@ Before starting, make sure you have:
 - Tater running and accessible on your network
 - The Automations platform enabled in Tater
 - The Events Query Brief plugin installed and enabled
+- The Weather Query Brief plugin installed and enabled
 - Home Assistant running and able to reach the Tater host
 - Events already being stored (camera_event, doorbell_alert, etc.)
+- Weather sensors available in Home Assistant (temperature, wind, rain, etc.)
 
 In this example, the Tater Automations bridge is reachable at:
 
@@ -35,18 +38,18 @@ Adjust the address or port if your setup differs.
 
 ## How This Works
 
-High-level flow for automation summaries:
+Automation summary flow:
 
 - Home Assistant periodically sends a natural-language request using a REST sensor
 - The Tater Automations bridge receives the request
-- Tater routes the request through the Events Query Brief automation plugin
-- Stored events are queried across relevant areas
+- Tater routes the request to the appropriate automation plugin
+- Stored data (events or weather readings) is analyzed
 - A very short summary is generated (automation-safe length)
 - The summary is returned as JSON
 - Home Assistant stores the result in a sensor
-- A dashboard card displays the sensor value
+- Dashboard cards display the result
 
-This flow is designed for automation and dashboards, not chat output.
+This system is designed specifically for dashboards and automations, not chat conversations.
 
 ---
 
@@ -61,33 +64,30 @@ In the Tater WebUI:
 
 You should see log output confirming the bridge is listening.
 
-You can verify connectivity by opening:
+Optional health check:
 
 http://10.4.20.173:8788/tater-ha/v1/health
 
-A healthy response confirms the bridge is running.
+---
+
+## Enable Required Plugins
+
+In Tater → Plugins:
+
+Enable the following automation-only plugins:
+
+- Events Query Brief
+- Weather Query Brief
+
+Both plugins are designed to return short, sensor-safe summaries and are only available through the Automations platform.
 
 ---
 
-## Enable the Events Query Brief Plugin
+## Add Automation REST Sensors (Events + Weather)
 
-In Tater:
+Edit configuration.yaml and add or merge the following under the rest section.
 
-1. Go to Plugins
-2. Find Events Query Brief
-3. Enable it
-4. Confirm it is listed as automation-only
-
-This plugin answers requests like:
-“What happened outside in the last 12 hours?”
-
-It always returns a short, automation-friendly string.
-
----
-
-## Add an Automation Summary REST Sensor
-
-Edit your configuration.yaml and add the following under the rest section.
+This example shows both automation sensors together.
 
 ```
 rest:
@@ -107,6 +107,23 @@ rest:
         value_template: "{{ value_json.result | default('', true) | truncate(250, True, '…') }}"
         json_attributes:
           - result
+
+  - resource: "http://10.4.20.173:8788/tater-ha/v1/message"
+    method: POST
+    timeout: 60
+    headers:
+      Content-Type: application/json
+    payload: >
+      {
+        "text": "Give a brief summary of the weather outside over the last 12 hours."
+      }
+    scan_interval: 10800
+    sensor:
+      - name: "Weather last 12 hours"
+        unique_id: "weather_last_12_hours"
+        value_template: "{{ value_json.result | default('', true) | truncate(250, True, '…') }}"
+        json_attributes:
+          - result
 ```
 
 Important details:
@@ -115,18 +132,17 @@ Important details:
 - Payload must include a text field
 - Automations bridge returns JSON in the form { "result": "..." }
 - HA limits sensor states to ~255 characters
-- The plugin already enforces brevity; truncation adds extra safety
+- The Brief plugins already limit output, truncation is added for safety
 
 Restart Home Assistant after saving.
 
 ---
 
-## Display the Automation Summary in a Dashboard Card
+## Display Automation Summaries in Dashboard Cards
 
-Create or edit a Markdown card with:
+Example Markdown card for activity:
 
 ```
-type: markdown
 title: Phooey Protect
 content: |
   {% set h = now().hour %}
@@ -137,18 +153,24 @@ content: |
   {{ states('sensor.outside_events_last_12_hours') or 'No events yet.' }}
 ```
 
-The heading automatically adjusts based on the time of day.
+Example Markdown card for weather:
+
+```
+title: Recent Weather
+content: |
+  {{ states('sensor.weather_last_12_hours') or 'No weather data yet.' }}
+```
 
 ---
 
 ## Add a Daily Greeting Sensor (Optional)
 
-This uses the regular Home Assistant message endpoint (not automations) to generate a friendly, conversational greeting.
+This uses the regular Home Assistant message endpoint (not automations) to generate a friendly greeting.
 
 This is ideal for:
 - Welcome messages
-- Calming insights
-- Morning vs evening tone shifts
+- Morning vs evening tone changes
+- Calm daily insights
 
 ```
 rest:
@@ -159,7 +181,7 @@ rest:
       Content-Type: application/json
     payload: >
       {
-        "text": "Generate a friendly greeting and include one short helpful or calming insight for today. Keep it brief."
+        "text": "It is currently {{ now().strftime('%A, %B %d at %I:%M %p') }}. Generate a friendly greeting based on the time of day and include one short helpful or calming insight for today. Keep it brief."
       }
     scan_interval: 21600
     sensor:
@@ -170,13 +192,13 @@ rest:
           - response
 ```
 
-This sensor updates every 6 hours and always reflects Home Assistant’s local time.
+This sensor updates every 6 hours and uses Home Assistant’s local time for accuracy.
 
 ---
 
 ## Changing Update Intervals
 
-You can adjust scan_interval depending on freshness needs.
+You can adjust scan_interval depending on how fresh you want the data.
 
 Examples:
 
@@ -190,22 +212,22 @@ Automation summaries generally work well at 2–6 hour intervals.
 
 ## Troubleshooting
 
-If the automation sensor does not update:
+If automation sensors do not update:
 
 - Confirm Automations platform is enabled
 - Verify port 8788 is correct
-- Ensure Events Query Brief is enabled
-- Check Tater logs for automation routing errors
+- Ensure the Brief plugins are enabled
+- Check Tater logs for routing or plugin errors
 
 If the greeting sensor does not update:
 
 - Confirm port 8787 is correct
 - Verify value_json.response is used
-- Ensure Tater Home Assistant platform is enabled
+- Ensure the Home Assistant platform is enabled in Tater
 
-If Home Assistant reports a length error:
+If HA reports sensor length errors:
 
-- Ensure you are using Events Query Brief
+- Confirm you are using the Brief plugins
 - Keep the truncate filter in place
 
 ---
@@ -215,9 +237,9 @@ If Home Assistant reports a length error:
 With this setup:
 
 - Home Assistant queries Tater for short automation-safe summaries
-- Stored events are turned into concise, readable updates
-- Dashboard cards stay clean and informative
-- A separate greeting sensor adds personality and warmth
-- Automations and conversation remain cleanly separated
+- Stored events and recent weather are summarized cleanly
+- Dashboard cards stay readable and stable
+- A separate greeting sensor adds warmth and personality
+- Automation logic and conversational output remain cleanly separated
 
 This creates a reliable, automation-first, AI-powered Home Assistant experience powered by Tater.
