@@ -143,22 +143,19 @@ Restart Home Assistant after saving.
 Example Markdown card for activity:
 
 ```
-title: Phooey Protect
-content: |
-  {% set h = now().hour %}
-  <b><span style="font-size: 1.3em;">
-  {{ 'Today' if h >= 12 else 'Last night' }}
-  </span></b>
+{% set h = now().hour %}
+<b><span style="font-size: 1.3em;">
+{{ 'Today' if h >= 12 else 'Last night' }}
+</span></b>
 
-  {{ states('sensor.outside_events_last_12_hours') or 'No events yet.' }}
+{{ states('sensor.outside_events_last_12_hours') or 'No events yet.' }}
 ```
 
 Example Markdown card for weather:
 
 ```
-title: Recent Weather
-content: |
-  {{ states('sensor.weather_last_12_hours') or 'No weather data yet.' }}
+  <b>Weather Summary</b>
+  {{ states('sensor.outside_weather_last_12_hours') }}
 ```
 
 ---
@@ -192,7 +189,7 @@ rest:
           - response
 ```
 
-Example Markdown card for activity:
+Example Markdown card for greeting:
 ```
 # Hello {{ user }}
   <span style="font-size: 1.2em;">
