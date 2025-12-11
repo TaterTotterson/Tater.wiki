@@ -4,7 +4,7 @@
 
 # Home Assistant Automation Event Summaries, Weather Briefs & Daily Greetings with Tater
 
-This guide explains how to use the Tater Home Assistant Automations bridge together with the Events Query Brief and Weather Query Brief plugins to keep Home Assistant dashboard cards updated automatically with short, automation-safe summaries.
+This guide explains how to use the Tater Home Assistant Automations bridge together with the Events Query Brief and Weather Query Brief plugins to keep Home Assistant dashboard cards updated automatically with short, automation-safe summaries introduced in v40.
 
 It also covers adding a separate Daily Greeting sensor using the standard Home Assistant message endpoint for friendly, time-aware messages.
 
