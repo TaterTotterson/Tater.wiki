@@ -34,7 +34,7 @@ Before using this plugin, make sure you have:
 - The **Doorbell Alert** plugin enabled in Tater
 - A Home Assistant camera entity for your doorbell or front door
 - At least one media_player entity for TTS playback
-- (Optional) A Vision-capable LLM endpoint for snapshot descriptions
+- A Vision-capable LLM endpoint for snapshot descriptions
 
 ---
 
