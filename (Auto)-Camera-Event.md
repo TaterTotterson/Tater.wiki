@@ -73,6 +73,8 @@ You will now see two fields:
 - **Tool**
 - **Arguments**
 
+<img width="1445" height="985" alt="Screenshot 2025-12-28 at 3 50 05 PM" src="https://github.com/user-attachments/assets/b10d8ac8-714c-4ecc-8b33-95f490d76acf" />
+
 ---
 
 ### Step 4: Configure the Tool
