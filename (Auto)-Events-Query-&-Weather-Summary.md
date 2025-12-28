@@ -1,197 +1,182 @@
-# Using Tater’s Events Query Brief Plugin to Show “Outside Events Last 12 Hours” in Home Assistant”
-<img alt="image" src="https://github.com/user-attachments/assets/2fb62e1a-ee73-40b0-8c6f-e8d77f338e95" />
+# Home Assistant Automation Summaries & Weather Briefs with Tater
 
+This guide explains how to use **Tater Automations** together with the automation plugins to create clean, automation‑safe summaries in Home Assistant **without YAML or REST sensors**.
 
-# Home Assistant Automation Event Summaries, Weather Briefs & Daily Greetings  
-### Updated for **tater_automations**
-
-This guide explains the **new, recommended way** to run Tater’s automation plugins from Home Assistant using the **tater_automations** custom integration.
-
-Instead of building REST sensors or curl commands, everything is now done cleanly in the **Home Assistant Automation UI**.
+Everything is done through the Home Assistant UI using the **Tater Automations** custom integration.
 
 ---
 
-## What This Covers
+## What This Setup Does
 
-You will use **tater_automations** for:
+With this setup you can:
 
-- **Events Query (Brief)** → `events_query_brief`
-- **Weather Brief** → `weather_brief`
+- Store and summarize camera and doorbell events
+- Generate short, dashboard‑safe event summaries
+- Generate brief weather summaries from Home Assistant sensors
+- Use automation outputs directly in dashboards, notifications, and scripts
+- Keep automation logic separate from conversational chat
 
-Daily greetings are still best handled by the normal Conversation endpoint unless you add a dedicated greeting automation plugin.
+All automation tools return **short, predictable text** suitable for Home Assistant.
 
 ---
 
-## Prerequisites
+## Requirements
 
-Make sure you have:
+Before starting, make sure you have:
 
-- Tater running and reachable on your network
-- Automations platform enabled in Tater (default port **8788**)
-- These plugins enabled in Tater:
-  - Events Query (Brief)
-  - Weather Brief
-- HACS installed in Home Assistant
-- **tater_automations** installed and configured
+- Tater running and reachable from Home Assistant
+- The **Automations platform** enabled in Tater
+- The **tater_automations** custom integration installed in Home Assistant
+- Relevant automation plugins enabled in Tater:
+  - `events_query_brief`
+  - `weather_brief`
+  - (and any event‑producing plugins like `camera_event` or `doorbell_alert`)
 
 ---
 
 ## Enable the Automations Platform in Tater
 
-In the Tater WebUI:
+In the Tater Web UI:
 
 1. Go to **Platforms**
 2. Select **Automations**
 3. Enable the platform
-4. Confirm the bind port (default: **8788**)
+4. Confirm the bind port (default: `8788`)
 
-Optional health check:
+Optional health check in a browser:
 
 ```
-http://10.4.20.173:8788/tater-ha/v1/health
+http://<tater-host>:8788/tater-ha/v1/health
 ```
 
 ---
 
-## Install & Configure tater_automations (HACS)
+## Install tater_automations in Home Assistant
 
-1. Open **HACS → Integrations**
-2. Click **Explore & Download Repositories**
-3. Search for **Tater Automations**
-4. Download and restart Home Assistant
-5. Go to **Settings → Devices & Services → Add Integration**
-6. Select **Tater Automations**
-7. Enter:
-   - **Host:** `10.4.20.173`
-   - **Port:** `8788`
+1. Open **HACS**
+2. Add the Tater Automations repository
+3. Install **Tater Automations**
+4. Restart Home Assistant
 
-After this, a new automation action appears:
+After restart, you will see **Tater Automations** available in:
+
+**Settings → Devices & Services → Add Integration**
+
+---
+
+## Using Tater Automations in Home Assistant
+
+Once installed, Home Assistant provides a new action:
 
 **Tater Automations → Call Tater automation tool**
 
----
+This action has two fields:
 
-## What Changed (Old vs New)
+- **Tool** – the automation plugin name
+- **Arguments** – key/value inputs for the tool
 
-### Old Method
-- REST sensors
-- Manual JSON payloads
-- YAML editing
-- curl-style requests
-
-### New Method
-- Home Assistant Automation UI
-- Select tool + arguments
-- No REST sensors
-- No manual JSON
+No YAML is required.
 
 ---
 
-## Recommended Pattern for Dashboard Summaries
+## Events Query (Brief)
 
-To display summaries on dashboards, store results in **helpers**.
+### Tool Name
+```
+events_query_brief
+```
 
-### Create Helpers
+### What It Does
+Returns a very short summary of stored household events for dashboards, sensors, or notifications.
 
-Create two **Text helpers**:
+### Common Arguments
+```
+area: front yard
+timeframe: today
+query: what happened in the front yard today
+```
 
-- `input_text.outside_events_summary`
-- `input_text.weather_summary`
+### Example Automation
 
----
+**Trigger**
+- Time pattern (every 3 hours)
+- Or any event you choose
 
-## Automation: Events Summary
-
-### Trigger
-- Time pattern (for example: every 3 hours)
-
-### Action 1 — Call Tater
-- Action: **Tater Automations → Call Tater automation tool**
-- Tool:
-  ```
-  events_query_brief
-  ```
+**Action**
+- Call Tater automation tool
+- Tool: `events_query_brief`
 - Arguments:
-  ```
-  area: outside
-  timeframe: last_24h
-  query: What happened outside in the last 24 hours?
-  ```
+  - `area`: `front yard`
+  - `timeframe`: `today`
+  - `query`: `front yard activity today`
 
-### Action 2 — Store Result
-- Service: `input_text.set_value`
-- Entity:
-  ```
-  input_text.outside_events_summary
-  ```
-- Value:
-  ```
-  {{ tater_result.result | truncate(240, True, '…') }}
-  ```
+The returned text can be used directly in dashboards or notifications.
 
 ---
 
-## Automation: Weather Brief
+## Weather Brief
 
-### Trigger
-- Time pattern (for example: every 6 hours)
+### Tool Name
+```
+weather_brief
+```
 
-### Action 1 — Call Tater
-- Tool:
-  ```
-  weather_brief
-  ```
+### What It Does
+Generates a short summary of recent weather conditions using Home Assistant sensors.
+
+### Common Arguments
+```
+hours: 12
+query: what was the weather like outside
+```
+
+### Example Automation
+
+**Trigger**
+- Time pattern (every 6 hours)
+
+**Action**
+- Call Tater automation tool
+- Tool: `weather_brief`
 - Arguments:
-  ```
-  hours: 12
-  query: Give a brief summary of the weather outside over the last 12 hours.
-  ```
+  - `hours`: `12`
+  - `query`: `weather summary`
 
-### Action 2 — Store Result
-- Entity:
-  ```
-  input_text.weather_summary
-  ```
-- Value:
-  ```
-  {{ tater_result.result | truncate(240, True, '…') }}
-  ```
+The result is safe to store in sensors or display on dashboards.
 
 ---
 
-## Dashboard Cards
+## Daily or Periodic Summaries
 
-### Events Card
-```
-{{ states('input_text.outside_events_summary') }}
-```
+You can combine these tools with:
 
-### Weather Card
-```
-{{ states('input_text.weather_summary') }}
-```
+- Time‑based triggers
+- Startup triggers
+- Dashboard refresh automations
+- Notifications
+- Voice announcements
+
+Because the output is short and predictable, it works well everywhere in Home Assistant.
 
 ---
 
-## Daily Greetings
+## Best Practices
 
-Daily greetings should continue using the **regular Home Assistant Conversation endpoint**.
-
-This keeps:
-- Conversational tone
-- Time-of-day awareness
-- Separation from automation-safe summaries
-
-If desired, a future `daily_greeting_brief` automation plugin can replace this.
+- Use **Brief** plugins for automations and dashboards
+- Use conversational plugins only for chat or voice
+- Update summaries every 2–6 hours for best results
+- Let event‑producing plugins (camera, doorbell) handle storage
+- Let query plugins handle summarization
 
 ---
 
 ## Summary
 
-- `events_query_brief` and `weather_brief` now run through **tater_automations**
-- Automations are created entirely in the Home Assistant UI
-- Results are stored in helpers for dashboards
-- No REST sensors or curl commands required
-- Clean separation between automation logic and conversation output
+With **Tater Automations** you can:
 
-This is the recommended setup going forward.
+- Build powerful AI‑assisted automations
+- Avoid YAML and REST complexity
+- Keep dashboards fast and readable
+- Scale automations without GPU overload
+
+This is the recommended way to integrate Tater with Home Assistant going forward.
