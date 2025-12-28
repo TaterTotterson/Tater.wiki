@@ -1,182 +1,181 @@
-# Home Assistant Automation Summaries & Weather Briefs with Tater
+# Tater Automations – Brief Summary Plugins
 
-This guide explains how to use **Tater Automations** together with the automation plugins to create clean, automation‑safe summaries in Home Assistant **without YAML or REST sensors**.
+This guide explains how to use Tater’s **Brief automation plugins** with the
+`tater_automations` Home Assistant custom component.
 
-Everything is done through the Home Assistant UI using the **Tater Automations** custom integration.
+These plugins are designed for **dashboards, automations, and sensors**, not chat.
+They return **short, stable, automation-safe text** that won’t break Home Assistant limits.
 
----
-
-## What This Setup Does
-
-With this setup you can:
-
-- Store and summarize camera and doorbell events
-- Generate short, dashboard‑safe event summaries
-- Generate brief weather summaries from Home Assistant sensors
-- Use automation outputs directly in dashboards, notifications, and scripts
-- Keep automation logic separate from conversational chat
-
-All automation tools return **short, predictable text** suitable for Home Assistant.
+Covered plugins:
+- `events_query_brief`
+- `weather_brief`
 
 ---
 
-## Requirements
+## What Are Brief Plugins?
 
-Before starting, make sure you have:
+Brief plugins are:
+- Automation-only
+- Non-chatty
+- Under ~255 characters
+- Plain text (no markdown)
+- Optimized for dashboards and logic
 
-- Tater running and reachable from Home Assistant
+They run **without routing through conversational AI**, keeping automations fast
+and avoiding unnecessary GPU usage.
+
+---
+
+## Prerequisites
+
+Before using these plugins, make sure you have:
+
+- Tater running
 - The **Automations platform** enabled in Tater
-- The **tater_automations** custom integration installed in Home Assistant
-- Relevant automation plugins enabled in Tater:
-  - `events_query_brief`
-  - `weather_brief`
-  - (and any event‑producing plugins like `camera_event` or `doorbell_alert`)
+- The **tater_automations** custom component installed in Home Assistant
+- Relevant plugins enabled in Tater’s WebUI
 
 ---
 
-## Enable the Automations Platform in Tater
+## Enable Automations in Tater
 
-In the Tater Web UI:
+In the Tater WebUI:
 
 1. Go to **Platforms**
-2. Select **Automations**
-3. Enable the platform
-4. Confirm the bind port (default: `8788`)
-
-Optional health check in a browser:
-
-```
-http://<tater-host>:8788/tater-ha/v1/health
-```
+2. Enable **Automations**
+3. Confirm the bind port (default: `8788`)
 
 ---
 
-## Install tater_automations in Home Assistant
+## Enable the Brief Plugins
 
-1. Open **HACS**
-2. Add the Tater Automations repository
-3. Install **Tater Automations**
-4. Restart Home Assistant
+In **Tater → Plugins**, enable:
 
-After restart, you will see **Tater Automations** available in:
+- **Events Query Brief**
+- **Weather Brief**
 
-**Settings → Devices & Services → Add Integration**
+Configure their settings as needed (sensors, defaults, etc.).
 
----
-
-## Using Tater Automations in Home Assistant
-
-Once installed, Home Assistant provides a new action:
-
-**Tater Automations → Call Tater automation tool**
-
-This action has two fields:
-
-- **Tool** – the automation plugin name
-- **Arguments** – key/value inputs for the tool
-
-No YAML is required.
+Once enabled, they are available to Home Assistant automations automatically.
 
 ---
 
-## Events Query (Brief)
+## Using Brief Plugins in Home Assistant
 
-### Tool Name
+All Brief plugins are called the same way:
+
+1. Create a Home Assistant automation
+2. Add any triggers you want
+3. Add an **Action**
+4. Choose **Tater Automations → Call Tater automation tool**
+5. Enter:
+   - **Tool**: plugin name
+   - **Arguments**: optional (depends on plugin)
+
+No YAML required.
+
+---
+
+# Events Query Brief
+
+## Plugin Name
+`events_query_brief`
+
+## What It Does
+
+Returns a **very short summary** of stored home events, such as:
+- Camera motion
+- Doorbell alerts
+- Outdoor activity
+
+Events are pulled from Tater’s event store and summarized safely for dashboards.
+
+---
+
+## Typical Uses
+
+- “What happened outside today?”
+- “Any activity at the front door?”
+- Dashboard activity summaries
+- Periodic automation updates
+
+---
+
+## Example Automation
+
+**Tool**
 ```
 events_query_brief
 ```
 
-### What It Does
-Returns a very short summary of stored household events for dashboards, sensors, or notifications.
-
-### Common Arguments
+**Arguments**
 ```
 area: front yard
-timeframe: today
-query: what happened in the front yard today
+timeframe: last_24h
+query: anything happen outside?
 ```
 
-### Example Automation
-
-**Trigger**
-- Time pattern (every 3 hours)
-- Or any event you choose
-
-**Action**
-- Call Tater automation tool
-- Tool: `events_query_brief`
-- Arguments:
-  - `area`: `front yard`
-  - `timeframe`: `today`
-  - `query`: `front yard activity today`
-
-The returned text can be used directly in dashboards or notifications.
+All arguments are optional. If omitted, the plugin uses safe defaults.
 
 ---
 
-## Weather Brief
+# Weather Brief
 
-### Tool Name
+## Plugin Name
+`weather_brief`
+
+## What It Does
+
+Returns a **compact summary of recent weather conditions**, based on Home Assistant
+weather sensors (temperature, wind, rain).
+
+---
+
+## Typical Uses
+
+- Dashboard weather summaries
+- Morning / evening updates
+- Scheduled weather reports
+
+---
+
+## Example Automation
+
+**Tool**
 ```
 weather_brief
 ```
 
-### What It Does
-Generates a short summary of recent weather conditions using Home Assistant sensors.
-
-### Common Arguments
+**Arguments**
 ```
 hours: 12
-query: what was the weather like outside
+query: weather summary
 ```
 
-### Example Automation
-
-**Trigger**
-- Time pattern (every 6 hours)
-
-**Action**
-- Call Tater automation tool
-- Tool: `weather_brief`
-- Arguments:
-  - `hours`: `12`
-  - `query`: `weather summary`
-
-The result is safe to store in sensors or display on dashboards.
+Both arguments are optional. Sensor entities are pulled from plugin settings.
 
 ---
 
-## Daily or Periodic Summaries
+## Multiple Triggers (Important)
 
-You can combine these tools with:
+If your automation has **multiple triggers**, Home Assistant will run the action
+when **any single trigger fires**.
 
-- Time‑based triggers
-- Startup triggers
-- Dashboard refresh automations
-- Notifications
-- Voice announcements
-
-Because the output is short and predictable, it works well everywhere in Home Assistant.
-
----
-
-## Best Practices
-
-- Use **Brief** plugins for automations and dashboards
-- Use conversational plugins only for chat or voice
-- Update summaries every 2–6 hours for best results
-- Let event‑producing plugins (camera, doorbell) handle storage
-- Let query plugins handle summarization
+All triggers do **not** need to happen at the same time.
 
 ---
 
 ## Summary
 
-With **Tater Automations** you can:
+With Brief plugins + `tater_automations`:
 
-- Build powerful AI‑assisted automations
-- Avoid YAML and REST complexity
-- Keep dashboards fast and readable
-- Scale automations without GPU overload
+- No YAML REST sensors
+- No AI routing overhead
+- Faster automations
+- Cleaner dashboards
+- Easier setup
 
-This is the recommended way to integrate Tater with Home Assistant going forward.
+Just:
+**Trigger → Call Tater automation tool → Done**
+
+Tater keeps it brief on purpose 🥔
