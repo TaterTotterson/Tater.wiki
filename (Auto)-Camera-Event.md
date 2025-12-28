@@ -1,97 +1,120 @@
-# camera_event — Automation Plugin Guide
+# camera_event — Simple Automation Guide
 
-The **camera_event** plugin is used inside Home Assistant automations to
-capture a camera snapshot when something happens (motion, state change, etc.),
-analyze it with Vision AI, and store a **durable event** that can be queried later
-using Tater’s event tools.
+The **camera_event** tool is used in Home Assistant automations to log
+camera activity into Tater’s event timeline.
 
-This plugin is **automation-only** and is designed to be used from the
-**Tater Automations → Call Tater automation tool** action.
+You use it when:
+- A camera detects motion
+- A door or sensor triggers
+- You want Tater to remember *what happened* for later questions
 
----
-
-## What camera_event Does
-
-When triggered, the plugin will:
-
-1. Capture a still image from a Home Assistant camera  
-2. Describe the scene using a Vision-capable LLM  
-3. Store the event in Redis under a per-area key  
-   Example:
-   ```
-   tater:automations:events:front_yard
-   ```
-4. Apply a per-camera cooldown to prevent spam  
-5. Make the event available to:
-   - `events_query`
-   - `events_query_brief`
-   - Voice and chat queries via Tater
+This is done entirely in the Home Assistant UI — no YAML required.
 
 ---
 
-## Tool Name
+## What This Automation Does
 
+When your automation runs:
+
+1. Home Assistant triggers (motion, door open, etc.)
+2. Home Assistant calls **Tater Automations**
+3. Tater runs the **camera_event** tool
+4. A snapshot is analyzed and saved as a durable event
+5. You can later ask:
+   - “What happened at the front door today?”
+   - “Was anyone in the front yard?”
+
+---
+
+## Prerequisites
+
+Before creating the automation, make sure:
+
+- ✅ **Tater Automations** integration is installed via HACS
+- ✅ The **Automation Platform** is enabled and running in Tater
+- ✅ The **camera_event** plugin is enabled in Tater Web UI
+
+---
+
+## Creating the Automation (UI Only)
+
+### Step 1: Create a New Automation
+
+In Home Assistant:
+- Go to **Settings → Automations & Scenes**
+- Click **Create Automation**
+- Choose **Create new automation**
+
+---
+
+### Step 2: Add the Trigger
+
+This can be *any* trigger you want.
+
+Common examples:
+- Motion detected
+- Door opened
+- Occupancy sensor turned on
+
+Example:
+- Trigger type: **State**
+- Entity: `binary_sensor.front_door_motion`
+- To: `on`
+
+---
+
+### Step 3: Add the Tater Action
+
+1. Click **Add Action**
+2. Choose **Tater Automations**
+3. Select **Call Tater automation tool**
+
+You will now see two fields:
+- **Tool**
+- **Arguments**
+
+---
+
+### Step 4: Configure the Tool
+
+#### Tool
 ```
 camera_event
 ```
 
-> ⚠️ The tool name **must exactly match** the plugin name in Tater.
+#### Arguments
+```
+area: front yard
+camera: camera.front_door_high
+```
+
+That’s it.
 
 ---
 
-## Required Arguments
+## What the Arguments Mean
 
-| Argument | Description | Example |
-|--------|------------|---------|
-| `area` | Human-friendly area name used for storage | `front yard` |
-| `camera` | Home Assistant camera entity | `camera.front_door_high` |
+| Field | Description |
+|------|------------|
+| `area` | Human-friendly area name (used for grouping events) |
+| `camera` | Home Assistant camera entity to snapshot |
 
-The `area` value is automatically converted into a slug and used as the
-event storage source:
+The `area` value is automatically converted into storage keys:
 ```
 front yard → front_yard
+front door → front_door
 ```
 
 ---
 
-## Example 1: Motion-Based Automation (UI Only)
+## Example: Front Door Motion
 
 **Trigger**
-- Platform: `State`
-- Entity: `binary_sensor.front_door_motion`
-- To: `on`
+- `binary_sensor.front_door_motion` → `on`
 
 **Action**
-- Action type: **Tater Automations → Call Tater automation tool**
-- Tool:
-  ```
-  camera_event
-  ```
-- Arguments:
-  ```
-  area: front yard
-  camera: camera.front_door_high
-  ```
-
-No YAML editing is required.
-
----
-
-## Example 2: Door Sensor + Camera
-
-Trigger a snapshot when a door opens.
-
-**Trigger**
-- Platform: `State`
-- Entity: `binary_sensor.front_door_contact`
-- To: `on`
-
-**Action**
-- Action type: **Tater Automations → Call Tater automation tool**
-- Tool:
-  ```
-  camera_event
-  ```
+- Tater Automations → Call Tater automation tool
+- Tool: `camera_event`
 - Arguments:
   ```
   area: front door
@@ -100,71 +123,34 @@ Trigger a snapshot when a door opens.
 
 ---
 
-## Cooldown Behavior
+## After It Runs
 
-Each camera has an automatic cooldown to avoid repeated events.
+Once this automation fires:
 
-- Default: **30 seconds**
-- Configurable in Tater Web UI:
-  ```
-  Plugins → Camera Event → Per-Camera Cooldown
-  ```
-
-If the same camera fires again during the cooldown window, the event is skipped.
-
----
-
-## Where Events Are Stored
-
-Events are stored per-area using this Redis key pattern:
-
-```
-tater:automations:events:<area_slug>
-```
-
-Examples:
-```
-front yard  → tater:automations:events:front_yard
-front door  → tater:automations:events:front_door
-garage      → tater:automations:events:garage
-```
-
----
-
-## How These Events Are Used Later
-
-Once stored, events can be queried with:
-
-- `events_query`
-- `events_query_brief`
-
-Example queries:
-- “What happened at the front door today?”
-- “Was there anyone in the front yard?”
-- “Anything happen outside last night?”
-
----
-
-## Best Practices
-
-- Use consistent area names (`front yard`, `front door`, `back yard`)
-- Match the camera to the physical area
-- Pair with motion, contact, or occupancy triggers
-- Let `events_query_brief` summarize events for dashboards or sensors
+- The event is stored by area
+- You can ask Tater later:
+  - “What happened at the front door today?”
+  - “Was there anyone outside?”
+- Dashboards and summaries can use `events_query_brief`
 
 ---
 
 ## Common Mistakes
 
-❌ Using a tool name that doesn’t match the plugin  
+❌ Tool name not exactly `camera_event`  
 ❌ Forgetting to include `area`  
-❌ Passing a non-camera entity as `camera`  
-❌ Expecting output text (this plugin stores events; it does not return text)
+❌ Using a non-camera entity as `camera`  
 
 ---
 
 ## Summary
 
-The **camera_event** plugin is the foundation of Tater’s automation-based
-event timeline. It turns raw motion into meaningful, searchable history
-that other tools and voice queries can understand.
+To use **camera_event**:
+
+1. Create any trigger you want
+2. Add **Tater Automations → Call Tater automation tool**
+3. Set:
+   - Tool: `camera_event`
+   - Arguments: `area` + `camera`
+
+That’s all — Tater handles the rest.
