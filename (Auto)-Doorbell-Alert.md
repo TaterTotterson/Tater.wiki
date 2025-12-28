@@ -102,3 +102,84 @@ Multiple triggers act as **OR** conditions — any one will fire the automation.
 Fill it in like this:
 
 - **Tool:**  
+  ```
+  doorbell_alert
+  ```
+
+- **Arguments:**  
+  *(leave empty)*
+
+That’s it.
+
+No YAML. No JSON. No REST calls.
+
+---
+
+## Optional Overrides (Advanced)
+
+Most users will never need this.
+
+If you want to override defaults **for a specific automation**, you can supply arguments:
+
+Example:
+```yaml
+camera: camera.front_porch_high
+area: front porch
+notifications: true
+```
+
+If no arguments are provided, the plugin always falls back to the WebUI settings.
+
+---
+
+## What Happens When It Runs
+
+When triggered:
+
+1. Tater fetches the latest snapshot from the camera
+2. The Vision model generates a short description
+3. TTS announces the alert on configured speakers
+4. (Optional) A Home Assistant notification is sent
+5. (Optional) A durable event is stored under:
+   ```
+   tater:automations:events:<area_slug>
+   ```
+
+Example stored area key:
+```
+tater:automations:events:front_door
+```
+
+---
+
+## Example Use Cases
+
+- Doorbell announcements throughout the house
+- Nighttime alerts for unexpected visitors
+- Logging front door activity for daily summaries
+- Pairing with `events_query_brief` for dashboards
+
+---
+
+## Design Notes
+
+- This plugin is **deterministic** and automation-safe
+- AI is only used for vision description, not routing
+- All defaults live in one place (Tater WebUI)
+- Home Assistant stays clean and simple
+
+This is the recommended pattern for all Tater automation plugins going forward.
+
+---
+
+## Summary
+
+The **Doorbell Alert** plugin provides a clean, reliable, automation-first doorbell experience:
+
+- One-click setup in Home Assistant
+- Zero arguments required
+- Smart defaults
+- Optional AI-enhanced descriptions
+- No GPU abuse from automation routing
+
+🥔 Tater approves.
