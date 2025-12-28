@@ -92,6 +92,7 @@ camera: camera.front_door_high
 
 That’s it.
 
+<img width="1280" height="720" alt="Screenshot 2025-12-28 at 3 50 05 PM" src="https://github.com/user-attachments/assets/b10d8ac8-714c-4ecc-8b33-95f490d76acf" />
 ---
 
 ## What the Arguments Mean
