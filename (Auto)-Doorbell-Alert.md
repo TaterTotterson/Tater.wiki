@@ -112,6 +112,8 @@ Fill it in like this:
 That’s it.
 
 No YAML. No JSON. No REST calls.
+<img width="1445" height="985" alt="Screenshot 2025-12-28 at 5 26 08 PM" src="https://github.com/user-attachments/assets/abf65312-e36a-44c1-a7cf-f16a6166e763" />
+
 
 ---
 
