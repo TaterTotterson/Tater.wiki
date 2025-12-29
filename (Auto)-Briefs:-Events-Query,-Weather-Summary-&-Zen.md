@@ -88,6 +88,7 @@ input_text.event_brief
 
 No follow-up actions required.
 
+<img alt="Screenshot 2025-12-29 at 11 45 45 AM" src="https://github.com/user-attachments/assets/8d19f97b-4968-4cd2-855a-d28849f9de44" />
 ---
 
 ## Example: Weather Brief
@@ -102,6 +103,7 @@ query: brief weather summary
 input_text_entity: input_text.weather_brief
 ```
 
+<img alt="Screenshot 2025-12-29 at 11 46 06 AM" src="https://github.com/user-attachments/assets/431baaf7-6c4f-40f5-aa03-386b560727ca" />
 ---
 
 ## Example: Zen Message of the Day
@@ -117,6 +119,7 @@ that changes daily.
 input_text_entity: input_text.zen_message
 ```
 
+<img width="1445" height="985" alt="Screenshot 2025-12-29 at 11 46 24 AM" src="https://github.com/user-attachments/assets/3f727df6-e8a5-49eb-80c1-1140ef1b4f63" />
 ---
 
 ## Displaying Results on a Dashboard
