@@ -56,6 +56,7 @@ They work especially well with:
      ```jinja
      {{ trigger.json.result }}
      ```
+<img alt="Screenshot 2025-12-28 at 10 15 01 PM" src="https://github.com/user-attachments/assets/9b61dcf8-0106-4975-8de7-b6ef439e7876" />
 
 ---
 
