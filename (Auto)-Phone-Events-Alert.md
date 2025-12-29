@@ -96,6 +96,8 @@ camera: camera.front_door_high
 
 That’s it. Nothing else is required.
 
+<img width="1445" height="985" alt="Screenshot 2025-12-29 at 1 32 48 PM" src="https://github.com/user-attachments/assets/37a284b6-91c3-4727-ba80-7131021a4ab4" />
+
 ---
 
 ## 🧩 Optional Arguments (Advanced)
