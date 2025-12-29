@@ -119,7 +119,7 @@ that changes daily.
 input_text_entity: input_text.zen_message
 ```
 
-<img width="1445" height="985" alt="Screenshot 2025-12-29 at 11 46 24 AM" src="https://github.com/user-attachments/assets/3f727df6-e8a5-49eb-80c1-1140ef1b4f63" />
+<img alt="Screenshot 2025-12-29 at 11 46 24 AM" src="https://github.com/user-attachments/assets/3f727df6-e8a5-49eb-80c1-1140ef1b4f63" />
 ---
 
 ## Displaying Results on a Dashboard
