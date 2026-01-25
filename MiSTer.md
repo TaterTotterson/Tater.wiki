@@ -1,3 +1,8 @@
+# 🕹️ MiSTer Remote Plugin for Tater
+
+Control your **MiSTer FPGA** directly from **Tater** --- launch games,
+check what's playing, return to the menu, or grab screenshots.
+
 ## 💬 Notes and niceties
 
 - CIFS and other mounts are fine.  
@@ -15,11 +20,6 @@
 ---
 
 ## ⚡ Quick setup on your MiSTer
-
-# 🕹️ MiSTer Remote Plugin for Tater
-
-Control your **MiSTer FPGA** directly from **Tater** --- launch games,
-check what's playing, return to the menu, or grab screenshots.
 
 ## 📦 Requirements
 
