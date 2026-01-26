@@ -35,15 +35,12 @@ Other templates may work, but behavior can vary depending on node structure and 
 
 This plugin generates an animated video from a single prompt using two stages:
 
-1. Image generation via `comfyui_image_plugin`  
-2. Animation via `comfyui_image_video_plugin`
+1. Image generation (via the plugin’s built-in ComfyUI image workflow)
+2. Animation (via the plugin’s built-in ComfyUI image-to-video workflow)
 
 **⚙️ Plugin Requirements:**  
-- `comfyui_image_plugin`  
-- `comfyui_image_video_plugin`
-
-These dependencies must be configured with working templates first.  
-✅ You may **disable the image and video plugins afterward** — the video plugin will still function as long as their settings remain valid.
+None. The plugin is now **self-contained** and no longer depends on other Tater plugins.  
+Just make sure the **ComfyUI Image** and **ComfyUI Animate Image** settings contain valid templates.
 
 ---
 
@@ -59,21 +56,21 @@ No custom template upload is required for this plugin.
 
 ## 🎬 ComfyUI Music Video Plugin
 
-This powerful plugin generates a full music video using multiple components:
+This plugin generates a full music video:
 
-- 🎵 Audio from `comfyui_audio_ace`  
-- 🖼️ Image generation from `comfyui_image_plugin`  
-- 🎞️ Animation from `comfyui_image_video_plugin`  
-- 🔎 Scene interpretation from `vision_describer`
+- 🎵 Audio (via built-in AceStep workflow)
+- 🖼️ Image generation (via built-in ComfyUI image workflow)
+- 🎞️ Animation (via built-in ComfyUI image-to-video workflow)
+- 🔎 Scene interpretation (via Vision settings)
 
 **⚙️ Plugin Requirements:**  
-- `comfyui_audio_ace`  
-- `comfyui_image_plugin`  
-- `comfyui_image_video_plugin`  
-- `vision_describer`
+None. The plugin is now **self-contained** and no longer depends on other Tater plugins.  
+Make sure the following **settings are configured**:
 
-These must be installed and configured at least once.  
-✅ After setup, you can **disable any unused plugins** in the WebUI — the music video plugin will still work by importing them internally.
+- **ComfyUI Audio Ace** (server URL)
+- **ComfyUI Image** (workflow template)
+- **ComfyUI Animate Image** (workflow template)
+- **Vision** (API base + model)
 
 ---
 
